@@ -1,0 +1,68 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+f61bd6a4fa913db4c72f028010fa82635eaf56feb4965049c2fdb7c37d1fa17a  Rooks.lean
+Mathlib revision
+f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+def Rook.legal : Rook.Row → ℕ → ℕ → Prop :=
+fun f i j => i < j ∧ f i = true ∧ f j = false ∧ ∀ (k : ℕ), i < k → k < j → f k = false
+def Rook.incoming : Rook.Row → ℕ → ℕ :=
+fun f j => if (Rook.seen j f && !f j) = true then 1 else 0
+def Rook.ray : ℕ → Rook.Row → ℕ :=
+fun n f => Rook.tot n (Rook.incoming f)
+def Rook.along : ℕ → Rook.Row → ℕ :=
+fun n f => Rook.ray n f + Rook.ray n (Rook.rev n f)
+def Rook.moves : ℕ → ℕ → Rook.Board → ℕ :=
+fun m n B => (Rook.tot m fun i => Rook.along n (B i)) + Rook.tot n fun j => Rook.along m (Rook.tr B j)
+def Rook.scores : ℕ → ℕ → Set ℕ :=
+fun m n => {z | ∃ B, Rook.moves m n B = z}
+def Rook.formula : ℕ → ℕ → ℕ :=
+fun m n =>
+  if m = 1 then max (n - 1) (2 * n - 4)
+  else
+    if m = 2 then if n = 2 then 4 else if n = 3 then 7 else 4 * n - 6
+    else
+      if m = 3 then 6 * n - 6
+      else
+        if m = 4 then 9 * n - 8
+        else
+          if m = 5 then 12 * n - 12
+          else if m = 6 then if n = 6 then 76 else if n = 7 then 91 else 16 * n - 22 else 4 * (m - 2) * (n - 2) + 8
+Rook.legal_iff (f : Rook.Row) (j : ℕ) : Rook.incoming f j = 1 ↔ ∃! i, Rook.legal f i j
+Rook.ray_id (n : ℕ) (f : Rook.Row) : Rook.ray n f + Rook.occ n f + Rook.gap n f = n
+Rook.total_moves (m n : ℕ) (B : Rook.Board) :
+  Rook.moves m n B + 4 * Rook.count m n B + Rook.miss m n B + Rook.miss n m (Rook.tr B) = 4 * (m * n)
+Rook.ray_bound (n t : ℕ) (f : Rook.Row) (ht : t ≤ 2 * n) : t ≤ 2 * Rook.gap n f + Rook.pay n t f
+Rook.combine {m n : ℕ} {R C : ℕ → ℕ} {B : Rook.Board} {e : Bool}
+  (rows : ∀ i < m, Rook.cmp e (2 * R i) (Rook.due n (R i) (B i)))
+  (cols : ∀ j < n, Rook.cmp e (2 * C j) (Rook.due m (C j) (Rook.tr B j)))
+  (cells :
+    ∀ i < m,
+      ∀ j < n, Rook.cmp e (Rook.bit (B i j) * (Rook.tax n (R i) j + Rook.tax m (C j) i)) (8 * Rook.bit (B i j))) :
+  Rook.cmp e (Rook.moves m n B + Rook.tot m R + Rook.tot n C) (4 * (m * n))
+Rook.fit_sh {n t : ℕ} {f : Rook.Row} (h : Rook.fit (Rook.cap n) t f = true) :
+  (Rook.fit n t fun i => f (Rook.sh n i)) = true
+Rook.certify {m n : ℕ} {p : Rook.Plan} (h : Rook.test (Rook.cap m) (Rook.cap n) p = true) {e : Bool} {B : Rook.Board}
+  (he : e = true → B = Rook.expand m n p) :
+  Rook.cmp e (Rook.moves m n B + Rook.tot m (Rook.liftR m p.r) + Rook.tot n (Rook.liftR n p.c)) (4 * (m * n))
+Rook.sum_lift (n : ℕ) (r : ℕ → ℕ) : Rook.tot n (Rook.liftR n r) = Rook.tot (Rook.cap n) r + (n - 9) * r 4
+Rook.checked (m n : ℕ) (hm : 1 ≤ m) (hmn : m ≤ n) (hn : n ≤ 9) : Rook.test m n (Rook.template m n) = true
+Rook.arith (m n : ℕ) (hm : 1 ≤ m) (hmn : m ≤ n) :
+  have p := Rook.template (Rook.cap m) (Rook.cap n);
+  Rook.formula m n + (Rook.tot (Rook.cap m) p.r + (m - 9) * p.r 4) + (Rook.tot (Rook.cap n) p.c + (n - 9) * p.c 4) =
+    4 * (m * n)
+Rook.rectangle (m n : ℕ) (hm : 1 ≤ m) (hmn : m ≤ n) : IsGreatest (Rook.scores m n) (Rook.formula m n)
+Rook.transpose (m n : ℕ) : Rook.scores m n = Rook.scores n m
+Rook.rook_maximum (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) : IsGreatest (Rook.scores m n) (Rook.formula (min m n) (max m n))
+'Rook.legal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rook.ray_id' depends on axioms: [propext, Quot.sound]
+'Rook.total_moves' depends on axioms: [propext, Quot.sound]
+'Rook.ray_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rook.combine' depends on axioms: [propext, Quot.sound]
+'Rook.fit_sh' depends on axioms: [propext, Quot.sound]
+'Rook.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rook.sum_lift' depends on axioms: [propext, Quot.sound]
+'Rook.checked' depends on axioms: [propext, Quot.sound]
+'Rook.arith' depends on axioms: [propext, Quot.sound]
+'Rook.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rook.transpose' depends on axioms: [propext, Quot.sound]
+'Rook.rook_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Clean build passed. All 13 axiom reports checked.

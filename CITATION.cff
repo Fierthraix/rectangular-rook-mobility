@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Cite this version of the research note and AI-generated Lean formalization."
+title: "Maximum rook mobility on every rectangular board"
+authors:
+  - name: "Fierthraix"
+    website: "https://github.com/Fierthraix"
+version: "1.0.0"
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/Fierthraix/rectangular-rook-mobility"
+url: "https://github.com/Fierthraix/rectangular-rook-mobility/releases/tag/v1.0.0"
+keywords:
+  - enumerative combinatorics
+  - extremal problems
+  - formal verification
+  - Lean 4

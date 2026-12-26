@@ -1,0 +1,114 @@
+RECTANGULAR ROOK MOBILITY
+Exact integer verification, no floating point or external solvers.
+
+Local bounds from the monotonicity argument in Proof.md
+m n0  R     C     rows of bounds
+1 1   2     2     8
+1 2   3     2     8
+1 3   4     2     8
+2 2   2     4     8
+2 3   4     3     8
+2 4   4     34    88
+3 3   4     4     8
+3 4   4     456   888
+4 4   34    567   878/888
+5 5   466   466   886/888/688
+5 6   466   4678  8878/8888/6888
+6 6   356   578   888/887/788
+6 7   468   4677  8877/8875/8888
+6 8   468   4678  8878/8876/8888
+7 7   468   468   888/888/888
+
+Independent dimension truncation check (Proof.md)
+m n   R     C     sum_demands   horizontal_gaps   vertical_cost   moves
+1 1   2     2               4                 0               4       0
+1 2   3     2               7                 1               6       1
+1 3   4     2              10                 0              10       2
+1 4   4     2              12                 0              12       4
+1 5   4     2              14                 0              14       6
+1 6   4     2              16                 0              16       8
+1 7   4     2              18                 0              18      10
+1 8   4     2              20                 0              20      12
+1 9   4     2              22                 0              22      14
+2 2   2     4              12                 2              10       4
+2 3   4     3              17                 2              15       7
+2 4   4     34             22                 2              20      10
+2 5   4     34             26                 2              24      14
+2 6   4     34             30                 2              28      18
+2 7   4     34             34                 2              32      22
+2 8   4     34             38                 2              36      26
+2 9   4     34             42                 2              40      30
+3 3   4     4              24                 2              22      12
+3 4   4     456            30                 2              28      18
+3 5   4     456            36                 2              34      24
+3 6   4     456            42                 2              40      30
+3 7   4     456            48                 2              46      36
+3 8   4     456            54                 2              52      42
+3 9   4     456            60                 2              58      48
+4 4   34    567            36                 6              30      28
+4 5   34    567            43                 6              37      37
+4 6   34    567            50                 6              44      46
+4 7   34    567            57                 6              51      55
+4 8   34    567            64                 6              58      64
+4 9   34    567            71                 6              65      73
+5 5   466   466            52                 8              44      48
+5 6   466   4678           60                 8              52      60
+5 7   466   4678           68                 8              60      72
+5 8   466   4678           76                 8              68      84
+5 9   466   4678           84                 8              76      96
+6 6   356   578            68                14              54      76
+6 7   468   4677           77                14              63      91
+6 8   468   4678           86                14              72     106
+6 9   468   4678           94                14              80     122
+7 7   468   468            88                 4              84     108
+7 8   468   468            96                 4              92     128
+7 9   468   468           104                 4             100     148
+8 8   468   468           104                 4             100     152
+8 9   468   468           112                 4             108     176
+9 9   468   468           120                 4             116     204
+PASS: 45 board sizes, 1155 cell inequalities.
+
+Direct exhaustive move counts for every rectangle of area <= 16, up to transpose
+m n    placements     maximum    maximizing_placements
+1 1             2           0                        2
+1 2             4           1                        2
+1 3             8           2                        4
+1 4            16           4                        1
+1 5            32           6                        1
+1 6            64           8                        1
+1 7           128          10                        1
+1 8           256          12                        1
+1 9           512          14                        1
+1 10         1024          16                        1
+1 11         2048          18                        1
+1 12         4096          20                        1
+1 13         8192          22                        1
+1 14        16384          24                        1
+1 15        32768          26                        1
+1 16        65536          28                        1
+2 2            16           4                        2
+2 3            64           7                        2
+2 4           256          10                        8
+2 5          1024          14                        4
+2 6          4096          18                        4
+2 7         16384          22                        4
+2 8         65536          26                        4
+3 3           512          12                       12
+3 4          4096          18                       11
+3 5         32768          24                       28
+4 4         65536          28                        2
+PASS: 321358 labeled placements. No symmetry reduction within a board.
+
+Width extension for boards with at most six rows
+m     mask    extra_vertical_cost    extra_demand    extra_moves
+1        0                      2               2              2
+2        0                      4               4              4
+3        0                      6               6              6
+4        2                      7               7              9
+5       17                      8               8             12
+6       33                      8               8             16
+
+Additional checks independent of the finite reduction
+PASS: 856 boards, including every 1 <= m <= n <= 40.
+
+All checks passed.
